@@ -1,0 +1,359 @@
+{
+  "$schema": "https://game.cayadev.com/schema/cayagame-1.json",
+  "format": 1,
+  "id": "dort-bagla",
+  "version": "1.0.0",
+  "name": {
+    "tr": "Dört Bağla",
+    "en": "Four in a Row"
+  },
+  "summary": {
+    "tr": "Taşını bırak, dördünü bağla: klasik, beşli, bomba, dönen tahta ve alttan çekme kipleri, üç tahta boyu, dört zorlukta bilgisayar ya da arkadaşınla çevrim içi.",
+    "en": "Drop a disc, connect four: classic, five, bomb, spin and pull modes, three board sizes, a computer at four levels or friends online."
+  },
+  "descriptionFiles": {
+    "tr": "about/tr.md",
+    "en": "about/en.md"
+  },
+  "genre": "Strateji",
+  "tags": [
+    "strateji",
+    "iki kişilik",
+    "çok oyunculu",
+    "klasik",
+    "bulmaca"
+  ],
+  "languages": {
+    "default": "tr",
+    "supported": [
+      "tr",
+      "en"
+    ],
+    "files": "locales/{lang}.json"
+  },
+  "root": "game",
+  "entry": "index.html",
+  "multiplayer": {
+    "mode": "optional",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "publicRooms": true,
+    "privateRooms": true,
+    "quickJoin": true,
+    "lobby": "hub",
+    "chat": true,
+    "spectators": true,
+    "lateJoin": true,
+    "modes": [
+      {
+        "id": "classic",
+        "name": {
+          "tr": "Klasik",
+          "en": "Classic"
+        },
+        "maxPlayers": 2
+      },
+      {
+        "id": "five",
+        "name": {
+          "tr": "Beşli",
+          "en": "Five"
+        },
+        "maxPlayers": 2
+      },
+      {
+        "id": "bomb",
+        "name": {
+          "tr": "Bomba",
+          "en": "Bomb"
+        },
+        "maxPlayers": 2
+      },
+      {
+        "id": "spin",
+        "name": {
+          "tr": "Dönen tahta",
+          "en": "Spin"
+        },
+        "maxPlayers": 2
+      },
+      {
+        "id": "pull",
+        "name": {
+          "tr": "Alttan çek",
+          "en": "Pull"
+        },
+        "maxPlayers": 2
+      }
+    ]
+  },
+  "identity": {
+    "nameField": true,
+    "avatarField": true,
+    "defaultAvatar": "assets/avatar.png"
+  },
+  "leaderboards": [
+    {
+      "id": "wins",
+      "name": {
+        "tr": "En çok galibiyet",
+        "en": "Most wins"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "id": "best-streak",
+      "name": {
+        "tr": "En uzun seri",
+        "en": "Longest streak"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "id": "rating",
+      "name": {
+        "tr": "En yüksek puan",
+        "en": "Highest rating"
+      },
+      "order": "desc",
+      "format": "integer",
+      "min": 100,
+      "max": 5000
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first-win",
+      "name": {
+        "tr": "İlk bağ",
+        "en": "First connection"
+      },
+      "description": {
+        "tr": "Bir oyun kazan.",
+        "en": "Win a game."
+      },
+      "icon": "assets/ach/first-win.png"
+    },
+    {
+      "id": "online-win",
+      "name": {
+        "tr": "Çevrim içi zafer",
+        "en": "Online victory"
+      },
+      "description": {
+        "tr": "Bir odada başka bir oyuncuyu yen.",
+        "en": "Beat another player in a room."
+      },
+      "icon": "assets/ach/online-win.png"
+    },
+    {
+      "id": "ten-wins",
+      "name": {
+        "tr": "On galibiyet",
+        "en": "Ten wins"
+      },
+      "description": {
+        "tr": "Toplam 10 oyun kazan.",
+        "en": "Win 10 games in total."
+      },
+      "icon": "assets/ach/ten-wins.png"
+    },
+    {
+      "id": "fifty-wins",
+      "name": {
+        "tr": "Elli galibiyet",
+        "en": "Fifty wins"
+      },
+      "description": {
+        "tr": "Toplam 50 oyun kazan.",
+        "en": "Win 50 games in total."
+      },
+      "icon": "assets/ach/fifty-wins.png",
+      "hidden": true
+    },
+    {
+      "id": "expert-win",
+      "name": {
+        "tr": "Ustayı yenen",
+        "en": "Expert slayer"
+      },
+      "description": {
+        "tr": "Usta bilgisayarı ipucusuz ve geri almadan yen.",
+        "en": "Beat the Expert computer without hints or undo."
+      },
+      "icon": "assets/ach/expert-win.png"
+    },
+    {
+      "id": "five-win",
+      "name": {
+        "tr": "Beşi bir yerde",
+        "en": "High five"
+      },
+      "description": {
+        "tr": "Beşli kipinde kazan.",
+        "en": "Win in Five mode."
+      },
+      "icon": "assets/ach/five-win.png"
+    },
+    {
+      "id": "bomb-win",
+      "name": {
+        "tr": "Büyük patlama",
+        "en": "Big bang"
+      },
+      "description": {
+        "tr": "Oyunu bir bombayla bitir.",
+        "en": "Finish a game with a bomb."
+      },
+      "icon": "assets/ach/bomb-win.png"
+    },
+    {
+      "id": "spin-win",
+      "name": {
+        "tr": "Fırıldak",
+        "en": "Spin doctor"
+      },
+      "description": {
+        "tr": "Oyunu tahtayı döndürerek bitir.",
+        "en": "Finish a game by turning the board."
+      },
+      "icon": "assets/ach/spin-win.png"
+    },
+    {
+      "id": "pull-win",
+      "name": {
+        "tr": "Ters köşe",
+        "en": "Plot twist"
+      },
+      "description": {
+        "tr": "Oyunu alttan taş çekerek bitir.",
+        "en": "Finish a game by pulling a disc."
+      },
+      "icon": "assets/ach/pull-win.png"
+    },
+    {
+      "id": "large-win",
+      "name": {
+        "tr": "Geniş ufuk",
+        "en": "Wide horizon"
+      },
+      "description": {
+        "tr": "Büyük tahtada kazan.",
+        "en": "Win on a large board."
+      },
+      "icon": "assets/ach/large-win.png"
+    },
+    {
+      "id": "all-modes",
+      "name": {
+        "tr": "Her kipte bir",
+        "en": "One of each"
+      },
+      "description": {
+        "tr": "Beş kipin hepsinde en az bir kez kazan.",
+        "en": "Win at least once in all five modes."
+      },
+      "icon": "assets/ach/all-modes.png"
+    },
+    {
+      "id": "streak-5",
+      "name": {
+        "tr": "Durdurulamaz",
+        "en": "Unstoppable"
+      },
+      "description": {
+        "tr": "Orta ya da üstü düzeyde 5 oyunu üst üste kazan.",
+        "en": "Win 5 games in a row at Medium or above."
+      },
+      "icon": "assets/ach/streak-5.png"
+    },
+    {
+      "id": "flawless",
+      "name": {
+        "tr": "Kusursuz",
+        "en": "Flawless"
+      },
+      "description": {
+        "tr": "Gereken en az taşla, tek bir fazla taş bırakmadan kazan.",
+        "en": "Win with the fewest discs possible, not one extra."
+      },
+      "icon": "assets/ach/flawless.png",
+      "hidden": true
+    },
+    {
+      "id": "rating-1300",
+      "name": {
+        "tr": "Yükselen yıldız",
+        "en": "Rising star"
+      },
+      "description": {
+        "tr": "1300 puana ulaş.",
+        "en": "Reach a rating of 1300."
+      },
+      "icon": "assets/ach/rating-1300.png"
+    },
+    {
+      "id": "hundred-games",
+      "name": {
+        "tr": "Yüz oyun",
+        "en": "Hundred games"
+      },
+      "description": {
+        "tr": "100 oyun bitir.",
+        "en": "Finish 100 games."
+      },
+      "icon": "assets/ach/hundred-games.png",
+      "hidden": true
+    }
+  ],
+  "cloudSave": true,
+  "media": {
+    "icon": "assets/icon.png",
+    "cover": "assets/cover.png",
+    "screenshots": [],
+    "accent": "#dc2626"
+  },
+  "display": {
+    "orientation": "any",
+    "background": "#0a0d14"
+  },
+  "input": [
+    "mouse",
+    "touch",
+    "keyboard"
+  ],
+  "permissions": [
+    "fullscreen"
+  ],
+  "ageRating": "everyone",
+  "credits": [
+    {
+      "name": "CaYaDev",
+      "role": {
+        "tr": "Yapım",
+        "en": "Made by"
+      },
+      "url": "https://cayadev.com"
+    },
+    {
+      "name": "Geist (Vercel, SIL OFL 1.1)",
+      "role": {
+        "tr": "Yazı tipi",
+        "en": "Font"
+      },
+      "url": "https://vercel.com/font"
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/CaYatur/CaYaGame-DortBagla",
+  "releaseNotes": {
+    "tr": "1.0: beş kip (klasik, beşli, bomba, dönen tahta, alttan çek), üç tahta boyu, dört zorlukta bilgisayar, aynı cihazda iki kişi, çevrim içi odalar ve rövanş, tekrar izleme, puan sistemi, dört tema, renk körlüğü için taş şekilleri, 15 başarım.",
+    "en": "1.0: five modes (classic, five, bomb, spin, pull), three board sizes, a computer at four levels, same-device play, online rooms and rematches, replays, rating, four themes, disc shapes for colour-blind players, 15 achievements."
+  }
+}

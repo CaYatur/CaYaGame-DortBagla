@@ -1,0 +1,15 @@
+{
+  "name": "cayagame-dortbagla",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Four in a Row for game.cayadev.com: five modes, computer opponent, online rooms (CaYaGame SDK).",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "validate": "node tools/validate.js",
+    "serve": "node tools/serve.js",
+    "images": "python3 tools/make-images.py"
+  }
+}
