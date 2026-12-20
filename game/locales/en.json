@@ -6,14 +6,41 @@
   "soundOn": "Sound on",
   "soundOff": "Sound off",
   "close": "Close",
-  "marks": { "R": "Red", "Y": "Yellow" },
-  "sizes": { "small": "Small", "normal": "Medium", "large": "Large" },
+  "marks": {
+    "R": "Red",
+    "Y": "Yellow"
+  },
+  "sizes": {
+    "small": "Small",
+    "normal": "Medium",
+    "large": "Large"
+  },
   "variants": {
-    "classic": { "name": "Classic", "short": "Four in a line", "rules": "Take turns dropping a disc into a column; it falls to the lowest empty slot. The first to line up {need} discs horizontally, vertically or diagonally wins. A full board is a draw." },
-    "five": { "name": "Five", "short": "Wider board, five in a line", "rules": "On a wider board you need {need} discs in a line. Four is not enough, but an open four with both ends free can't be stopped." },
-    "bomb": { "name": "Bomb", "short": "Shake things up with a blast", "rules": "Each player has {n, plural, one {# bomb} other {# bombs}}. A bomb falls like a disc, explodes where it lands and clears the eight slots around it (your discs too); discs above slide down. If only your line forms after the blast you win, if only your opponent's forms they win, and if both form it's a draw." },
-    "spin": { "name": "Spin", "short": "Turn the board 90°", "rules": "Played on a square board. Instead of dropping a disc you can turn the board 90° left or right; each player has {n, plural, one {# turn} other {# turns}}. After a turn every disc falls again. If only one player has a line after the turn they win; if both do it's a draw. Reaching the move limit is a draw." },
-    "pull": { "name": "Pull", "short": "Take back a bottom disc", "rules": "Instead of dropping, you can pull one of your own discs out of the bottom row; the discs above it slide down one slot. If a pull makes only your opponent's line they win; if it makes both lines it's a draw. The game goes on even when the board is full; reaching the move limit is a draw." }
+    "classic": {
+      "name": "Classic",
+      "short": "Four in a line",
+      "rules": "Take turns dropping a disc into a column; it falls to the lowest empty slot. The first to line up {need} discs horizontally, vertically or diagonally wins. A full board is a draw."
+    },
+    "five": {
+      "name": "Five",
+      "short": "Wider board, five in a line",
+      "rules": "On a wider board you need {need} discs in a line. Four is not enough, but an open four with both ends free can't be stopped."
+    },
+    "bomb": {
+      "name": "Bomb",
+      "short": "Shake things up with a blast",
+      "rules": "Each player has {n, plural, one {# bomb} other {# bombs}}. A bomb falls like a disc, explodes where it lands and clears the eight slots around it (your discs too); discs above slide down. If only your line forms after the blast you win, if only your opponent's forms they win, and if both form it's a draw."
+    },
+    "spin": {
+      "name": "Spin",
+      "short": "Turn the board 90°",
+      "rules": "Played on a square board. Instead of dropping a disc you can turn the board 90° left or right; each player has {n, plural, one {# turn} other {# turns}}. After a turn every disc falls again. If only one player has a line after the turn they win; if both do it's a draw. Reaching the move limit is a draw."
+    },
+    "pull": {
+      "name": "Pull",
+      "short": "Take back a bottom disc",
+      "rules": "Instead of dropping, you can pull one of your own discs out of the bottom row; the discs above it slide down one slot. If a pull makes only your opponent's line they win; if it makes both lines it's a draw. The game goes on even when the board is full; reaching the move limit is a draw."
+    }
   },
   "menu": {
     "mode": "Mode",
@@ -43,7 +70,12 @@
     "onlineHint": "Quick match pairs you with someone who picked the same mode. You can also create a room and send the invite link.",
     "onlineLocal": "Test mode: the room is shared between tabs of this browser. Open the game in a second tab and join."
   },
-  "levels": { "easy": "Easy", "normal": "Medium", "hard": "Hard", "expert": "Expert" },
+  "levels": {
+    "easy": "Easy",
+    "normal": "Medium",
+    "hard": "Hard",
+    "expert": "Expert"
+  },
   "player": {
     "you": "You",
     "guest": "Guest",
@@ -118,7 +150,14 @@
     "variant": "Mode and board (host picks)",
     "leave": "Leave room",
     "emotes": "Send a reaction",
-    "failed": "Couldn't connect to the room."
+    "failed": "Couldn't connect to the room.",
+    "report": "Report",
+    "reportAria": "Report {name}",
+    "host": "Host",
+    "disconnected": "Disconnected",
+    "reconnected": "{name} reconnected",
+    "hostChanged": "{name} is now the host",
+    "closed": "Room was closed"
   },
   "replay": {
     "title": "Replays",
@@ -133,7 +172,11 @@
     "first": "Start",
     "last": "End",
     "close": "Close replay",
-    "result": { "R": "Red won", "Y": "Yellow won", "draw": "Draw" }
+    "result": {
+      "R": "Red won",
+      "Y": "Yellow won",
+      "draw": "Draw"
+    }
   },
   "board": {
     "title": "Leaderboard",
@@ -147,26 +190,76 @@
   "ach": {
     "title": "Achievements",
     "progress": "{n}/{total} unlocked",
-    "first-win": { "name": "First connection", "desc": "Win a game." },
-    "online-win": { "name": "Online victory", "desc": "Beat another player in a room." },
-    "ten-wins": { "name": "Ten wins", "desc": "Win 10 games in total." },
-    "fifty-wins": { "name": "Fifty wins", "desc": "Win 50 games in total." },
-    "expert-win": { "name": "Expert slayer", "desc": "Beat the Expert computer without hints or undo." },
-    "five-win": { "name": "High five", "desc": "Win in Five mode." },
-    "bomb-win": { "name": "Big bang", "desc": "Finish a game with a bomb." },
-    "spin-win": { "name": "Spin doctor", "desc": "Finish a game by turning the board." },
-    "pull-win": { "name": "Plot twist", "desc": "Finish a game by pulling a disc." },
-    "large-win": { "name": "Wide horizon", "desc": "Win on a large board." },
-    "all-modes": { "name": "One of each", "desc": "Win at least once in all five modes." },
-    "streak-5": { "name": "Unstoppable", "desc": "Win 5 games in a row at Medium or above." },
-    "flawless": { "name": "Flawless", "desc": "Win with the fewest discs possible, not one extra." },
-    "rating-1300": { "name": "Rising star", "desc": "Reach a rating of 1300." },
-    "hundred-games": { "name": "Hundred games", "desc": "Finish 100 games." }
+    "first-win": {
+      "name": "First connection",
+      "desc": "Win a game."
+    },
+    "online-win": {
+      "name": "Online victory",
+      "desc": "Beat another player in a room."
+    },
+    "ten-wins": {
+      "name": "Ten wins",
+      "desc": "Win 10 games in total."
+    },
+    "fifty-wins": {
+      "name": "Fifty wins",
+      "desc": "Win 50 games in total."
+    },
+    "expert-win": {
+      "name": "Expert slayer",
+      "desc": "Beat the Expert computer without hints or undo."
+    },
+    "five-win": {
+      "name": "High five",
+      "desc": "Win in Five mode."
+    },
+    "bomb-win": {
+      "name": "Big bang",
+      "desc": "Finish a game with a bomb."
+    },
+    "spin-win": {
+      "name": "Spin doctor",
+      "desc": "Finish a game by turning the board."
+    },
+    "pull-win": {
+      "name": "Plot twist",
+      "desc": "Finish a game by pulling a disc."
+    },
+    "large-win": {
+      "name": "Wide horizon",
+      "desc": "Win on a large board."
+    },
+    "all-modes": {
+      "name": "One of each",
+      "desc": "Win at least once in all five modes."
+    },
+    "streak-5": {
+      "name": "Unstoppable",
+      "desc": "Win 5 games in a row at Medium or above."
+    },
+    "flawless": {
+      "name": "Flawless",
+      "desc": "Win with the fewest discs possible, not one extra."
+    },
+    "rating-1300": {
+      "name": "Rising star",
+      "desc": "Reach a rating of 1300."
+    },
+    "hundred-games": {
+      "name": "Hundred games",
+      "desc": "Finish 100 games."
+    }
   },
   "settings": {
     "title": "Settings",
     "theme": "Theme",
-    "themes": { "night": "Night", "neon": "Neon", "wood": "Wood", "sunset": "Sunset" },
+    "themes": {
+      "night": "Night",
+      "neon": "Neon",
+      "wood": "Wood",
+      "sunset": "Sunset"
+    },
     "sound": "Sound",
     "volume": "Volume",
     "shapes": "Shapes on discs (easier to tell colours apart)",

@@ -108,13 +108,20 @@ export class OnlineMatch {
     this.G = G; this.pref = variant; this.prefSize = size; this.rating = rating;
     this.onChange = onChange; this.onEmote = onEmote; this.onToast = onToast;
     this.offs = [];
+    this.dropTimers = new Map();
     const on = (ev, fn) => this.offs.push(G.on(ev, fn));
     on('message', (e) => this.message(e));
     on('state', (e) => { if (e.key === 'match' || e.key.startsWith('players.')) this.onChange(this.match); });
-    on('player-join', () => this.sync('join'));
+    on('player-join', (p) => { if (p && p.id) this.clearDrop(p.id); this.sync('join'); });
+    on('player-update', (p) => this.onPlayerUpdate(p));
+    on('player-disconnect', (p) => this.onDisconnect(p));
+    on('player-reconnect', (p) => this.onReconnect(p));
     on('player-leave', (p) => this.leave(p));
-    on('host', () => this.sync('host'));
+    on('host', (hostId) => this.onHostChange(hostId));
     on('room', () => this.start());
+    on('room-sync', () => this.onResync());
+    on('net', (d) => { if (d && d.rejoined) this.onResync(); });
+    on('start', () => this.sync('start'));
   }
 
   get match() { return this.G.rooms.state.match || null; }
@@ -130,16 +137,85 @@ export class OnlineMatch {
   get variantLocked() { const info = this.G.rooms.info; return Boolean(info && VARIANT_IDS.includes(info.mode)); }
 
   start() {
+    this.clearAllDrops();
     this.G.rooms.setMyState('rating', this.rating).catch(() => {});
     this.sync('room');
     this.onChange(this.match);
     clearTimeout(this.askTimer);
     const ask = (n) => {
-      if (!this.G.rooms.inRoom || this.G.rooms.isHost || (this.match && this.match.g) || n > 4) return;
+      if (!this.G.rooms.inRoom || this.G.rooms.isHost || (this.match && this.match.g && n > 0) || n > 4) return;
       this.G.rooms.send({ t: 'hello' }, { to: 'host' }).catch(() => {});
       this.askTimer = setTimeout(() => ask(n + 1), 700);
     };
     this.askTimer = setTimeout(() => ask(0), 450);
+  }
+
+  requestSync() {
+    if (!this.G.rooms.inRoom) return;
+    if (this.G.rooms.isHost) this.sync('resync');
+    else this.G.rooms.send({ t: 'hello' }, { to: 'host' }).catch(() => {});
+    this.onChange(this.match);
+  }
+
+  onResync() {
+    if (!this.G.rooms.inRoom) return;
+    this.requestSync();
+  }
+
+  report(playerId) {
+    if (!playerId || playerId === this.me || !this.G.rooms || typeof this.G.rooms.report !== 'function') return Promise.resolve(false);
+    try { return Promise.resolve(this.G.rooms.report(playerId)).catch(() => false); }
+    catch (_) { return Promise.resolve(false); }
+  }
+
+  clearDrop(id) {
+    const t = this.dropTimers.get(id);
+    if (t) { clearTimeout(t); this.dropTimers.delete(id); }
+  }
+
+  clearAllDrops() {
+    for (const t of this.dropTimers.values()) clearTimeout(t);
+    this.dropTimers.clear();
+  }
+
+  onPlayerUpdate(p) {
+    if (!p || !p.id) { this.onChange(this.match); return; }
+    if (p.connected === false) this.onDisconnect(p);
+    else if (this.dropTimers.has(p.id)) this.onReconnect(p);
+    else this.onChange(this.match);
+  }
+
+  onDisconnect(p) {
+    if (p && p.id && this.G.rooms.isHost && !this.dropTimers.has(p.id)) {
+      const id = p.id;
+      this.dropTimers.set(id, setTimeout(() => {
+        this.dropTimers.delete(id);
+        if (!this.G.rooms.inRoom || !this.G.rooms.isHost) return;
+        const stillOff = this.G.rooms.players.find((x) => x.id === id && x.connected === false);
+        if (!stillOff) return;
+        const ended = onLeave(this.match, id);
+        if (ended) this.write(ended);
+      }, 25000));
+    }
+    this.onChange(this.match);
+  }
+
+  onReconnect(p) {
+    if (p && p.id) this.clearDrop(p.id);
+    if (p && p.id !== this.me) this.onToast('room.reconnected', { name: p.name || '?' });
+    if (this.G.rooms.isHost && this.match) this.write(this.match);
+    this.onChange(this.match);
+  }
+
+  onHostChange(hostId) {
+    const p = this.G.rooms.players.find((x) => x.id === hostId);
+    if (p) this.onToast('room.hostChanged', { name: p.name || '?' });
+    if (this.G.rooms.isHost) {
+      for (const pl of this.G.rooms.players) {
+        if (pl.connected === false) this.onDisconnect(pl);
+      }
+    }
+    this.sync('host');
   }
 
   ratingOf(id) {
@@ -158,8 +234,9 @@ export class OnlineMatch {
   }
 
   leave(p) {
+    if (p && p.id) this.clearDrop(p.id);
     if (this.G.rooms.isHost) this.sync();
-    this.onToast('room.left', { name: p.name || '?' });
+    this.onToast('room.left', { name: (p && p.name) || '?' });
     this.onChange(this.match);
   }
 
@@ -209,5 +286,5 @@ export class OnlineMatch {
     return true;
   }
 
-  dispose() { clearTimeout(this.askTimer); this.offs.forEach((f) => f()); this.offs = []; }
+  dispose() { clearTimeout(this.askTimer); this.clearAllDrops(); this.offs.forEach((f) => f()); this.offs = []; }
 }

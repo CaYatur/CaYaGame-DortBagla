@@ -6,14 +6,41 @@
   "soundOn": "Ses açık",
   "soundOff": "Ses kapalı",
   "close": "Kapat",
-  "marks": { "R": "Kırmızı", "Y": "Sarı" },
-  "sizes": { "small": "Küçük", "normal": "Orta", "large": "Büyük" },
+  "marks": {
+    "R": "Kırmızı",
+    "Y": "Sarı"
+  },
+  "sizes": {
+    "small": "Küçük",
+    "normal": "Orta",
+    "large": "Büyük"
+  },
   "variants": {
-    "classic": { "name": "Klasik", "short": "Dördü yan yana", "rules": "Sırayla bir sütuna taş bırakın; taş en alttaki boş yuvaya düşer. Yatay, dikey ya da çapraz {need} taşı ilk dizen kazanır. Tahta dolarsa berabere." },
-    "five": { "name": "Beşli", "short": "Geniş tahta, beşi yan yana", "rules": "Daha geniş tahtada {need} taşı yan yana dizmek gerekir. Dörtlü kurmak yetmez; iki ucu açık dörtlü ise durdurulamaz." },
-    "bomb": { "name": "Bomba", "short": "Patlayan taşla tahtayı karıştır", "rules": "Her oyuncunun {n, plural, one {# bombası} other {# bombası}} var. Bomba da taş gibi düşer, oturduğu yerde patlar ve çevresindeki sekiz yuvadaki taşları (seninkiler dahil) yok eder; üstteki taşlar aşağı kayar. Patlamadan sonra yalnız senin dizin oluşursa kazanırsın, yalnız rakibinki oluşursa o kazanır, ikisininki birden oluşursa berabere." },
-    "spin": { "name": "Dönen tahta", "short": "Tahtayı 90° çevir", "rules": "Kare tahtada oynanır. Taş bırakmak yerine tahtayı sola ya da sağa 90° döndürebilirsin; her oyuncunun {n, plural, one {# döndürme hakkı} other {# döndürme hakkı}} var. Dönünce bütün taşlar yeniden aşağı düşer. Dönüşten sonra yalnız bir oyuncunun dizisi varsa o kazanır, ikisinin birden varsa berabere. Oyun hamle sınırına ulaşırsa berabere biter." },
-    "pull": { "name": "Alttan çek", "short": "Alt sıradaki taşını geri al", "rules": "Taş bırakmak yerine en alt sıradaki kendi taşlarından birini çekip alabilirsin; o sütundaki taşlar bir yuva aşağı kayar. Çekince yalnız rakibin dizisi oluşursa rakip kazanır, ikinizinki birden oluşursa berabere. Tahta dolsa da oyun sürer; hamle sınırına ulaşırsa berabere." }
+    "classic": {
+      "name": "Klasik",
+      "short": "Dördü yan yana",
+      "rules": "Sırayla bir sütuna taş bırakın; taş en alttaki boş yuvaya düşer. Yatay, dikey ya da çapraz {need} taşı ilk dizen kazanır. Tahta dolarsa berabere."
+    },
+    "five": {
+      "name": "Beşli",
+      "short": "Geniş tahta, beşi yan yana",
+      "rules": "Daha geniş tahtada {need} taşı yan yana dizmek gerekir. Dörtlü kurmak yetmez; iki ucu açık dörtlü ise durdurulamaz."
+    },
+    "bomb": {
+      "name": "Bomba",
+      "short": "Patlayan taşla tahtayı karıştır",
+      "rules": "Her oyuncunun {n, plural, one {# bombası} other {# bombası}} var. Bomba da taş gibi düşer, oturduğu yerde patlar ve çevresindeki sekiz yuvadaki taşları (seninkiler dahil) yok eder; üstteki taşlar aşağı kayar. Patlamadan sonra yalnız senin dizin oluşursa kazanırsın, yalnız rakibinki oluşursa o kazanır, ikisininki birden oluşursa berabere."
+    },
+    "spin": {
+      "name": "Dönen tahta",
+      "short": "Tahtayı 90° çevir",
+      "rules": "Kare tahtada oynanır. Taş bırakmak yerine tahtayı sola ya da sağa 90° döndürebilirsin; her oyuncunun {n, plural, one {# döndürme hakkı} other {# döndürme hakkı}} var. Dönünce bütün taşlar yeniden aşağı düşer. Dönüşten sonra yalnız bir oyuncunun dizisi varsa o kazanır, ikisinin birden varsa berabere. Oyun hamle sınırına ulaşırsa berabere biter."
+    },
+    "pull": {
+      "name": "Alttan çek",
+      "short": "Alt sıradaki taşını geri al",
+      "rules": "Taş bırakmak yerine en alt sıradaki kendi taşlarından birini çekip alabilirsin; o sütundaki taşlar bir yuva aşağı kayar. Çekince yalnız rakibin dizisi oluşursa rakip kazanır, ikinizinki birden oluşursa berabere. Tahta dolsa da oyun sürer; hamle sınırına ulaşırsa berabere."
+    }
   },
   "menu": {
     "mode": "Kip",
@@ -43,7 +70,12 @@
     "onlineHint": "Hızlı eşleşme aynı kipi seçen biriyle eşleştirir. Oda kurup davet bağlantısını da gönderebilirsin.",
     "onlineLocal": "Deneme kipi: oda bu tarayıcının sekmeleri arasında kurulur. Oyunu ikinci bir sekmede açıp katıl."
   },
-  "levels": { "easy": "Kolay", "normal": "Orta", "hard": "Zor", "expert": "Usta" },
+  "levels": {
+    "easy": "Kolay",
+    "normal": "Orta",
+    "hard": "Zor",
+    "expert": "Usta"
+  },
   "player": {
     "you": "Sen",
     "guest": "Misafir",
@@ -118,7 +150,14 @@
     "variant": "Kip ve tahta (oda sahibi seçer)",
     "leave": "Odadan çık",
     "emotes": "Tepki gönder",
-    "failed": "Odaya bağlanılamadı."
+    "failed": "Odaya bağlanılamadı.",
+    "report": "Bildir",
+    "reportAria": "{name} oyuncusunu bildir",
+    "host": "Oda sahibi",
+    "disconnected": "Bağlantı koptu",
+    "reconnected": "{name} yeniden bağlandı",
+    "hostChanged": "{name} artık oda sahibi",
+    "closed": "Oda kapatıldı"
   },
   "replay": {
     "title": "Tekrarlar",
@@ -133,7 +172,11 @@
     "first": "Başa",
     "last": "Sona",
     "close": "Tekrarı kapat",
-    "result": { "R": "Kırmızı kazandı", "Y": "Sarı kazandı", "draw": "Berabere" }
+    "result": {
+      "R": "Kırmızı kazandı",
+      "Y": "Sarı kazandı",
+      "draw": "Berabere"
+    }
   },
   "board": {
     "title": "Skor tablosu",
@@ -147,26 +190,76 @@
   "ach": {
     "title": "Başarımlar",
     "progress": "{n}/{total} açıldı",
-    "first-win": { "name": "İlk bağ", "desc": "Bir oyun kazan." },
-    "online-win": { "name": "Çevrim içi zafer", "desc": "Bir odada başka bir oyuncuyu yen." },
-    "ten-wins": { "name": "On galibiyet", "desc": "Toplam 10 oyun kazan." },
-    "fifty-wins": { "name": "Elli galibiyet", "desc": "Toplam 50 oyun kazan." },
-    "expert-win": { "name": "Ustayı yenen", "desc": "Usta bilgisayarı ipucusuz ve geri almadan yen." },
-    "five-win": { "name": "Beşi bir yerde", "desc": "Beşli kipinde kazan." },
-    "bomb-win": { "name": "Büyük patlama", "desc": "Oyunu bir bombayla bitir." },
-    "spin-win": { "name": "Fırıldak", "desc": "Oyunu tahtayı döndürerek bitir." },
-    "pull-win": { "name": "Ters köşe", "desc": "Oyunu alttan taş çekerek bitir." },
-    "large-win": { "name": "Geniş ufuk", "desc": "Büyük tahtada kazan." },
-    "all-modes": { "name": "Her kipte bir", "desc": "Beş kipin hepsinde en az bir kez kazan." },
-    "streak-5": { "name": "Durdurulamaz", "desc": "Orta ya da üstü düzeyde 5 oyunu üst üste kazan." },
-    "flawless": { "name": "Kusursuz", "desc": "Gereken en az taşla, tek bir fazla taş bırakmadan kazan." },
-    "rating-1300": { "name": "Yükselen yıldız", "desc": "1300 puana ulaş." },
-    "hundred-games": { "name": "Yüz oyun", "desc": "100 oyun bitir." }
+    "first-win": {
+      "name": "İlk bağ",
+      "desc": "Bir oyun kazan."
+    },
+    "online-win": {
+      "name": "Çevrim içi zafer",
+      "desc": "Bir odada başka bir oyuncuyu yen."
+    },
+    "ten-wins": {
+      "name": "On galibiyet",
+      "desc": "Toplam 10 oyun kazan."
+    },
+    "fifty-wins": {
+      "name": "Elli galibiyet",
+      "desc": "Toplam 50 oyun kazan."
+    },
+    "expert-win": {
+      "name": "Ustayı yenen",
+      "desc": "Usta bilgisayarı ipucusuz ve geri almadan yen."
+    },
+    "five-win": {
+      "name": "Beşi bir yerde",
+      "desc": "Beşli kipinde kazan."
+    },
+    "bomb-win": {
+      "name": "Büyük patlama",
+      "desc": "Oyunu bir bombayla bitir."
+    },
+    "spin-win": {
+      "name": "Fırıldak",
+      "desc": "Oyunu tahtayı döndürerek bitir."
+    },
+    "pull-win": {
+      "name": "Ters köşe",
+      "desc": "Oyunu alttan taş çekerek bitir."
+    },
+    "large-win": {
+      "name": "Geniş ufuk",
+      "desc": "Büyük tahtada kazan."
+    },
+    "all-modes": {
+      "name": "Her kipte bir",
+      "desc": "Beş kipin hepsinde en az bir kez kazan."
+    },
+    "streak-5": {
+      "name": "Durdurulamaz",
+      "desc": "Orta ya da üstü düzeyde 5 oyunu üst üste kazan."
+    },
+    "flawless": {
+      "name": "Kusursuz",
+      "desc": "Gereken en az taşla, tek bir fazla taş bırakmadan kazan."
+    },
+    "rating-1300": {
+      "name": "Yükselen yıldız",
+      "desc": "1300 puana ulaş."
+    },
+    "hundred-games": {
+      "name": "Yüz oyun",
+      "desc": "100 oyun bitir."
+    }
   },
   "settings": {
     "title": "Ayarlar",
     "theme": "Tema",
-    "themes": { "night": "Gece", "neon": "Neon", "wood": "Ahşap", "sunset": "Gün batımı" },
+    "themes": {
+      "night": "Gece",
+      "neon": "Neon",
+      "wood": "Ahşap",
+      "sunset": "Gün batımı"
+    },
     "sound": "Ses",
     "volume": "Ses düzeyi",
     "shapes": "Taşlarda şekil (renk ayırt etmeyi kolaylaştırır)",

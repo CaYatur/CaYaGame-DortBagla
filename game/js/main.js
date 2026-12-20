@@ -46,8 +46,15 @@ let usingKeyboard = false;
     onToast: (k, v) => toast(t(k, v)),
   });
   G.on('room', enterOnline);
-  G.on('room-closed', () => { if (session && session.kind === 'online') { toast(t('room.failed')); showMenu(); } });
-  G.on('kicked', () => { if (session && session.kind === 'online') showMenu(); });
+  G.on('room-closed', () => { if (session && session.kind === 'online') { toast(t('room.closed')); showMenu(); } });
+  G.on('kicked', () => { if (session && session.kind === 'online') { toast(t('room.closed')); showMenu(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && session && session.kind === 'online' && G.rooms.inRoom) {
+      session.pending = null;
+      online.requestSync();
+      renderOnline();
+    }
+  });
   G.on('lang', relabel);
   G.on('player', renderMe);
   G.on('player-join', (p) => { if (session && session.kind === 'online' && p.id !== G.rooms.me) toast(t('room.joined', { name: p.name || '?' })); });
@@ -580,7 +587,11 @@ function renderOnline() {
   board.render(g, { interactive, myMark, armed: s.armed, threats: profile.settings.threats });
 
   const rId = m && m.r; const yId = m && m.y;
-  const ratingSub = (id) => { const r = online.ratingOf(id); return r ? t('player.rating') + ' ' + r : ''; };
+  const isConn = (id) => { const p = G.rooms.players.find((x) => x.id === id); return !p || p.connected !== false; };
+  const ratingSub = (id) => {
+    if (id && !isConn(id)) return t('room.disconnected');
+    const r = online.ratingOf(id); return r ? t('player.rating') + ' ' + r : '';
+  };
   setChip('p-r', rId ? nameOf(rId) : t('room.waiting'), rId ? avatarOf(rId) : DEFAULT_AVATAR, rId ? ratingSub(rId) : '', m && rId ? (m.series[rId] || 0) : '');
   setChip('p-y', yId ? nameOf(yId) : '…', yId ? avatarOf(yId) : DEFAULT_AVATAR, yId ? ratingSub(yId) : '', m && yId ? (m.series[yId] || 0) : '');
   $('p-r').classList.toggle('turn', Boolean(m && m.g && !m.g.result && g.turn === 'R'));
@@ -606,6 +617,35 @@ function renderOnline() {
   $('btn-menu').textContent = t('room.leave');
   $('actions').hidden = false; $('replay-bar').hidden = true; $('online-bar').hidden = false; $('keys-hint').hidden = false;
   $('room-code').textContent = G.rooms.code ? t('room.code', { code: G.rooms.code }) : '';
+  const rp = $('room-players');
+  if (rp) {
+    const pls = G.rooms.players || [];
+    rp.hidden = !pls.length;
+    rp.innerHTML = '';
+    pls.forEach((p) => {
+      const item = document.createElement('span');
+      item.className = 'rp-item' + (p.connected === false ? ' off' : '');
+      const nm = document.createElement('span');
+      nm.textContent = (p.name || '?') + (p.id === G.rooms.me ? ' (' + t('player.you') + ')' : '');
+      item.appendChild(nm);
+      if (p.id === G.rooms.hostId) {
+        const tg = document.createElement('span'); tg.className = 'rp-tag'; tg.textContent = t('room.host'); item.appendChild(tg);
+      }
+      if (p.connected === false) {
+        const tg = document.createElement('span'); tg.className = 'rp-tag off'; tg.textContent = t('room.disconnected'); item.appendChild(tg);
+      }
+      if (p.id !== G.rooms.me) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'report-btn';
+        btn.textContent = t('room.report');
+        btn.setAttribute('aria-label', t('room.reportAria', { name: p.name || '?' }));
+        btn.dataset.reportId = p.id;
+        btn.addEventListener('click', () => { online.report(p.id); });
+        item.appendChild(btn);
+      }
+      rp.appendChild(item);
+    });
+  }
   const vp = $('variant-pick');
   vp.hidden = !(G.rooms.isHost && (!m || !m.g || m.g.result || m.waiting || !m.g.moves.length));
   if (!vp.hidden) {

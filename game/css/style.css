@@ -413,3 +413,11 @@ input[type="range"].vol { accent-color: var(--accent); background: none; border:
   .hero-drop { opacity: 1; }
   .blast, .pull-mark, .hint-col { opacity: .8; }
 }
+
+.room-players { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.rp-item { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); box-shadow: var(--hair); font-size: 12px; }
+.rp-item.off { opacity: .65; }
+.rp-tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--card2); color: var(--muted); }
+.rp-tag.off { color: #fca5a5; background: rgba(248, 113, 113, .16); }
+.report-btn { border: 0; cursor: pointer; font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(248, 113, 113, .16); color: #fca5a5; transition: background .15s, color .15s; }
+.report-btn:hover, .report-btn:focus-visible { background: rgba(248, 113, 113, .3); color: #fff; }

@@ -53,3 +53,50 @@ test('ayrılan oyuncu, izleyici, host eşitlemesi', () => {
   assert.equal(again.y, 'c'); assert.equal(again.g.moves.length, 0);
   assert.equal(slim({ g: { anim: { x: 1 } } }).g.anim, null);
 });
+
+test('bağlantı kopması, yeniden bağlanma, room-sync ve Bildir çağrısı', async () => {
+  const { OnlineMatch } = await import('../game/js/net.js');
+  const listeners = {};
+  const emit = (ev, d) => (listeners[ev] || []).slice().forEach((f) => f(d));
+  const sent = []; const reports = []; const toasts = [];
+  const state = {};
+  const players = [
+    { id: 'p1', name: 'Ali', connected: true },
+    { id: 'p2', name: 'Bora', connected: true },
+  ];
+  const G = {
+    on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return () => { listeners[ev] = listeners[ev].filter((x) => x !== fn); }; },
+    rooms: {
+      inRoom: true, isHost: false, hostId: 'p1', me: 'p2', info: { code: 'AB12', mode: 'classic' },
+      players, state,
+      setMyState: async () => ({ ok: true }),
+      setState: async (k, v) => { state[k] = v; emit('state', { key: k, value: v }); return { ok: true }; },
+      send: async (d, o) => { sent.push({ d, o }); return { ok: true }; },
+      report: async (id, note) => { reports.push({ id, note }); return { ok: true }; },
+    },
+  };
+  const om = new OnlineMatch(G, { onToast: (k, v) => toasts.push({ k, v }) });
+  om.start();
+
+  // Bildir: diğer oyuncuyu note olmadan bildirir, kendini bildirmez
+  await om.report('p1');
+  assert.deepEqual(reports, [{ id: 'p1', note: undefined }]);
+  assert.equal(await om.report('p2'), false);
+
+  // room-sync geldiğinde misafir host'tan taze durum ister
+  const beforeSent = sent.length;
+  emit('room-sync', G.rooms.info);
+  assert.ok(sent.length > beforeSent && sent[sent.length - 1].d.t === 'hello');
+
+  // player-reconnect bildirimi gelir
+  emit('player-disconnect', { id: 'p1', name: 'Ali', connected: false });
+  emit('player-reconnect', { id: 'p1', name: 'Ali', connected: true });
+  assert.ok(toasts.some((x) => x.k === 'room.reconnected' && x.v.name === 'Ali'));
+
+  // host devri bildirimi gelir
+  G.rooms.hostId = 'p2'; G.rooms.isHost = true;
+  emit('host', 'p2');
+  assert.ok(toasts.some((x) => x.k === 'room.hostChanged' && x.v.name === 'Bora'));
+
+  om.dispose();
+});
