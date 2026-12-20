@@ -2,7 +2,7 @@
 
 # Dört Bağla · CaYaGame
 
-[English](README.en.md)
+[English](README.en.md) · Oyuncu tanıtımı: [ABOUT.tr.md](ABOUT.tr.md) · [ABOUT.en.md](ABOUT.en.md)
 
 [game.cayadev.com](https://game.cayadev.com) için yapılmış, beş kipli bir dört bağlama oyunu. Taşını dikey tahtaya bırak, yatay, dikey ya da çapraz dördünü bağla. Bilgisayara karşı dört zorlukta, aynı cihazda iki kişi ya da çevrim içi odada arkadaşınla oynanır. Türkçe ve İngilizce. Hiçbir bağımlılığı yok: düz HTML, CSS ve JavaScript modülleri.
 

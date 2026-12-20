@@ -2,7 +2,7 @@
 
 # Four in a Row · CaYaGame
 
-[Türkçe](README.md)
+[Türkçe](README.md) · Player guide: [ABOUT.en.md](ABOUT.en.md) · [ABOUT.tr.md](ABOUT.tr.md)
 
 A five-mode four-in-a-row game made for [game.cayadev.com](https://game.cayadev.com). Drop your disc into the upright board and connect four horizontally, vertically or diagonally. Play the computer at four levels, two players on the same device, or friends in an online room. Turkish and English. No dependencies: plain HTML, CSS and JavaScript modules.
 
