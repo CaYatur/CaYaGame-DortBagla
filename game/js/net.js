@@ -231,6 +231,7 @@ export class OnlineMatch {
       if (next) this.write(next);
     }
     this.onChange(this.match);
+    this.syncStarted();
   }
 
   leave(p) {
@@ -240,7 +241,21 @@ export class OnlineMatch {
     this.onChange(this.match);
   }
 
-  write(m) { return this.G.rooms.setState('match', slim(m)).catch(() => {}); }
+  write(m) { const r = this.G.rooms.setState('match', slim(m)).catch(() => {}); this.syncStarted(m); return r; }
+
+  /**
+   * Oda özelliği "started": site "Açık odalar" listesi buna göre Bekliyor / Oyunda ayırır.
+   * İki oyuncu oturup el başladıysa (ya da biten el ekrandayken iki oyuncu hâlâ odadaysa) true;
+   * rakip bekleniyorsa false. Yalnız değişince yazılır.
+   */
+  syncStarted(m = this.match) {
+    const G = this.G;
+    if (!G.rooms.inRoom || !G.rooms.isHost || typeof G.rooms.setProps !== 'function') return;
+    const playing = Boolean(m && !m.waiting && m.g && seated(G.rooms.players).length >= 2);
+    if (this.startedProp === playing) return;
+    this.startedProp = playing;
+    try { const pr = G.rooms.setProps({ started: playing }); if (pr && pr.catch) pr.catch(() => {}); } catch (_) { /* */ }
+  }
 
   message({ from, data }) {
     if (!data || typeof data !== 'object') return;
