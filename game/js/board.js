@@ -1,5 +1,5 @@
 /*
- * Tahta görünümü: delikli ön panel, arkasından düşen taşlar, sütun düğmeleri, hayalet taş, kazanma çizgisi ve parçacıklar.
+ * Tahta görünümü: delikli ön panel, arkasından düşen taşlar, sütun düğmeleri, hayalet taş ve parçacıklar.
  * Kural bilmez; durumu (rules.js oyunu) çizer ve tıklanan sütunu bildirir. Canlandırma için önceki durumla
  * yeni durumu karşılaştırır; ağdan gelen durumda canlandırma bilgisi yoksa son hamleyi yeniden oynatarak bulur.
  */
@@ -10,9 +10,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 /** Taşın üstündeki şekil (renk körlüğü için): kırmızıda halka, sarıda yıldız. */
 const EMBLEM = {
-  R: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="24"/><circle class="dot" cx="50" cy="50" r="7"/></svg>',
-  Y: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 22 L57 43 L78 50 L57 57 L50 78 L43 57 L22 50 L43 43 Z"/></svg>',
-  B: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><path class="fuse" d="M60 30 Q70 14 82 16"/><circle class="spark" cx="83" cy="15" r="6"/><circle class="core" cx="46" cy="54" r="10"/></svg>',
+  R: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><circle class="groove" cx="50" cy="50" r="33"/><circle class="fig" cx="50" cy="50" r="13"/></svg>',
+  Y: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><circle class="groove" cx="50" cy="50" r="33"/><path class="fig" d="M50 28 L56.5 43.5 L72 50 L56.5 56.5 L50 72 L43.5 56.5 L28 50 L43.5 43.5 Z"/></svg>',
+  B: '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><path class="fuse" d="M60 30 Q70 12 84 16"/><circle class="spark" cx="84" cy="16" r="8"/><path class="core" d="M28 46 A24 24 0 0 1 44 29"/></svg>',
 };
 
 /** Menü, oyuncu kartı ve sonuç panelinde kullanılan tek taş. */
@@ -45,23 +45,22 @@ export class BoardView {
     const { cols, rows } = g;
     this.shape = cols + 'x' + rows;
     const root = this.root;
-    root.style.setProperty('--cols', cols); root.style.setProperty('--rows', rows);
+    for (const el of [root, document.getElementById('screen-game')]) { if (el) { el.style.setProperty('--cols', cols); el.style.setProperty('--rows', rows); } }
     root.innerHTML = `
       <div class="rail" aria-hidden="true"><div class="ghost-top"></div><div class="threats"></div></div>
       <div class="frame">
         <div class="back"></div>
         <div class="pieces"></div>
         <div class="marks"></div>
+        <div class="plate in"></div>
         <div class="plate"></div>
-        <div class="rims"></div>
-        <svg class="winline" viewBox="0 0 ${cols} ${rows}" preserveAspectRatio="none" aria-hidden="true"></svg>
         <canvas class="fx" aria-hidden="true"></canvas>
         <div class="cols" role="group">${Array.from({ length: cols }, (_, c) => `<button type="button" class="col" data-col="${c}" tabindex="-1"></button>`).join('')}</div>
       </div>`;
     this.el = {
       rail: root.querySelector('.rail'), ghost: root.querySelector('.ghost-top'), threats: root.querySelector('.threats'),
       frame: root.querySelector('.frame'), pieces: root.querySelector('.pieces'), marks: root.querySelector('.marks'),
-      win: root.querySelector('.winline'), canvas: root.querySelector('.fx'), cols: root.querySelector('.cols'),
+      canvas: root.querySelector('.fx'), cols: root.querySelector('.cols'),
     };
     this.fx = new Particles(this.el.canvas);
     const colsEl = this.el.cols;
@@ -222,7 +221,7 @@ export class BoardView {
 
   color(mark) {
     if (typeof getComputedStyle !== 'function') return '#fff';
-    const v = getComputedStyle(this.root).getPropertyValue(mark === 'Y' ? '--y' : mark === 'B' ? '--warn' : '--r');
+    const v = getComputedStyle(this.root).getPropertyValue(mark === 'Y' ? '--yel' : mark === 'B' ? '--bomb' : '--red');
     return (v && v.trim()) || '#ffffff';
   }
 
@@ -260,7 +259,7 @@ export class BoardView {
       this.drawPieces(prev.board, { drop: { i: a.at, mark: 'B' } });
       this.later(d + 140, () => {
         const [x, y] = this.center(a.at);
-        this.fx.burst(x, y, 1 / cols, ['#fde68a', '#fbbf24', '#f97316', '#ef4444', '#ffffff']);
+        this.fx.burst(x, y, 1 / cols, ['#ffd34d', '#ff8a2b', '#ffffff']);
         this.onFx('boom', {});
         this.root.classList.add('shake');
         this.later(420, () => this.root.classList.remove('shake'));
@@ -305,29 +304,24 @@ export class BoardView {
   }
 
   drawWin(animate) {
-    const g = this.g; const svg = this.el.win;
+    const g = this.g;
+    this.root.classList.remove('has-win');
     this.el.pieces.querySelectorAll('.piece').forEach((p) => p.classList.remove('win'));
-    if (!g || !g.result || !g.result.lines || !g.result.lines.length || this.busy) { svg.innerHTML = ''; return; }
+    if (!g || !g.result || !g.result.lines || !g.result.lines.length || this.busy) return;
     const { cols } = g;
-    const pt = (i) => [(i % cols) + 0.5, Math.floor(i / cols) + 0.5];
-    let html = '';
-    const winners = new Set();
-    g.result.lines.forEach((line) => {
-      const [x1, y1] = pt(line[0]); const [x2, y2] = pt(line[line.length - 1]);
-      const m = g.board[line[0]] === 'Y' ? 'y' : 'r';
-      line.forEach((i) => winners.add(i));
-      html += `<line class="line glow l-${m}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="line l-${m}${animate ? ' new' : ''}" pathLength="1" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    });
-    svg.innerHTML = html;
-    // kazanan taşlar parlar
+    const winners = new Map(); // yuva -> dizideki sırası
+    g.result.lines.forEach((line) => line.forEach((i, k) => winners.set(i, k)));
+    this.root.classList.add('has-win');
+    // kazanan taşlar beyaz çerçeve alır ve sırayla zıplar
     this.drawPieces(g.board, {});
     this.el.pieces.querySelectorAll('.piece').forEach((p) => {
       const m = /--c:(\d+);--r:(\d+)/.exec(p.getAttribute('style') || '');
-      if (m && winners.has(Number(m[2]) * cols + Number(m[1]))) p.classList.add('win');
+      const i = m ? Number(m[2]) * cols + Number(m[1]) : -1;
+      if (winners.has(i)) { p.classList.add('win'); p.style.setProperty('--d', winners.get(i) * 90 + 'ms'); }
     });
     if (animate) {
-      const pts = [...winners].map((i) => this.center(i));
-      const mark = g.board[[...winners][0]];
+      const pts = [...winners.keys()].map((i) => this.center(i));
+      const mark = g.board[[...winners.keys()][0]];
       this.fx.sparkle(pts, 1 / cols, this.color(mark));
       this.onFx('line', {});
     }

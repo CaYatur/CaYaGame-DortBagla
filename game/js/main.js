@@ -11,6 +11,7 @@ import { emptyProfile, mergeProfile, recordResult, ACHIEVEMENTS, pushReplay } fr
 import { sfx, configure as configureSound, unlock as unlockSound } from './sound.js';
 import { confetti, buzz, reducedMotion } from './fx.js';
 import { picto, STAR } from './pictos.js';
+import { MenuScene } from './scene.js';
 
 const DEFAULT_AVATAR = 'assets/avatar.png';
 const LANGS = { default: 'tr', supported: ['tr', 'en'], files: 'locales/{lang}.json' };
@@ -26,6 +27,7 @@ let board = null;
 let session = null; // { kind: 'ai'|'local'|'online'|'replay', ... }
 let aiTimer = null; let replayTimer = null; let resultTimer = null;
 let usingKeyboard = false;
+let scene = null; let screen = 'menu'; let setupKind = 'solo';
 
 (async function boot() {
   G = await loadSdk();
@@ -38,6 +40,7 @@ let usingKeyboard = false;
   if (!THEMES.includes(profile.settings.theme)) profile.settings.theme = 'night';
 
   applyTheme(); configureSound({ on: profile.settings.sound, vol: profile.settings.volume });
+  try { scene = new MenuScene($('scene')); } catch (_) { scene = null; } // canvas yoksa düz zemin kalır
   board = new BoardView($('board'), { onPlay: onColumn, colLabel, onFx });
   online = new OnlineMatch(G, {
     variant: profile.settings.variant, size: profile.settings.size, rating: profile.rating,
@@ -81,10 +84,11 @@ function toast(text) {
 function applyTheme() {
   document.documentElement.dataset.theme = THEMES.includes(profile.settings.theme) ? profile.settings.theme : 'night';
   document.documentElement.classList.toggle('shapes', profile.settings.shapes !== false);
+  if (scene) scene.theme();
 }
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 function variantName(v) { return t('variants.' + v + '.name'); }
-function sizeLabel(v, size) { const s = sizeOf(v, size); return t('sizes.' + size) + ' · ' + s.cols + '×' + s.rows; }
+function sizeLabel(v, size) { const s = sizeOf(v, size); return t('sizes.' + size) + ' ' + s.cols + '×' + s.rows; }
 function markName(m) { return t('marks.' + m); }
 function colLabel(c, free, armed) {
   if (armed === 'pull') return t('game.colPull', { c: c + 1 });
@@ -115,19 +119,22 @@ function wireRadio(group, onPick) {
 function wireMenu() {
   const sel = $('lang');
   sel.addEventListener('change', () => G.i18n.set(sel.value));
-  $('brand').addEventListener('click', () => { if (session && session.kind !== 'online') showMenu(); });
+  $('brand').addEventListener('click', () => showMenu());
+  $('go-solo').addEventListener('click', () => openSetup('solo'));
+  $('go-online').addEventListener('click', () => openSetup('online'));
+  $('setup-back').addEventListener('click', () => showMenu());
   $('btn-sound').addEventListener('click', () => { setting('sound', !profile.settings.sound); configureSound({ on: profile.settings.sound }); renderSoundBtn(); sfx.tap(); });
   $('btn-settings').addEventListener('click', () => openSheet('settings'));
 
   const modes = $('modes');
-  modes.innerHTML = VARIANT_IDS.map((v) => `<button type="button" class="mode" role="radio" data-v="${v}">${picto(v)}<b></b><small></small></button>`).join('');
+  modes.innerHTML = VARIANT_IDS.map((v) => `<button type="button" role="radio" data-v="${v}"></button>`).join('');
   wireRadio(modes, (v) => { setting('variant', v); online.pref = v; renderMenu(); });
   wireRadio($('size'), (v) => { setting('size', v); online.prefSize = v; renderMenu(); });
   wireRadio($('opp'), (v) => { setting('opponent', v); renderMenu(); });
   wireRadio($('level'), (v) => { setting('level', v); renderMenu(); });
   wireRadio($('first'), (v) => { setting('first', v); renderMenu(); });
 
-  $('btn-start').addEventListener('click', () => { if (profile.settings.opponent === 'online') goOnline('quick'); else startLocal(); });
+  $('btn-start').addEventListener('click', () => { startLocal(); });
   $('btn-quick').addEventListener('click', () => goOnline('quick'));
   $('btn-create').addEventListener('click', () => goOnline('create'));
   $('btn-lobby').addEventListener('click', () => goOnline('lobby'));
@@ -147,6 +154,7 @@ function relabel() {
   const sel = $('lang');
   sel.innerHTML = G.i18n.languages.map((l) => `<option value="${esc(l)}">${esc(G.i18n.name(l))}</option>`).join('');
   sel.value = G.i18n.lang;
+  $('emotes').innerHTML = EMOTES.map((k) => `<button type="button" data-e="${k}">${esc(t('emotes.' + k))}</button>`).join('');
   renderSoundBtn(); renderMenu(); renderMe();
   if (session) renderGame();
   if (!$('sheet').hidden) openSheet(sheetKind);
@@ -160,7 +168,7 @@ function renderSoundBtn() {
 function renderMe() {
   $('me-name').textContent = G.player.name || t('player.guest');
   $('me-avatar').src = G.player.avatarOr(DEFAULT_AVATAR);
-  $('me-rating').textContent = t('player.rating') + ' ' + G.i18n.number(profile.rating);
+  $('me-rating').textContent = t('player.points', { n: profile.rating });
   const s = profile.stats;
   $('me-record').textContent = t('player.record', { w: s.wins, l: s.losses, d: s.draws }) + (s.streak > 1 ? ' · ' + t('player.streak', { n: s.streak }) : '');
   const showForm = !G.player.signedIn;
@@ -177,13 +185,16 @@ function rulesText(v, size) {
 function renderMenu() {
   const st = profile.settings;
   setRadio($('modes'), st.variant);
-  $('modes').querySelectorAll('.mode').forEach((b) => { b.querySelector('b').textContent = variantName(b.dataset.v); b.querySelector('small').textContent = t('variants.' + b.dataset.v + '.short'); b.setAttribute('aria-label', variantName(b.dataset.v)); });
+  $('modes').querySelectorAll('[role="radio"]').forEach((b) => { b.textContent = variantName(b.dataset.v); });
   $('mode-rules').textContent = rulesText(st.variant, st.size);
   $('size').querySelectorAll('[data-v]').forEach((b) => { b.textContent = sizeLabel(st.variant, b.dataset.v); });
   setRadio($('size'), st.size);
+  if (scene) scene.mode(st.variant, st.size);
+  const isOnline = setupKind === 'online';
+  $('setup-title').textContent = t(isOnline ? 'menu.playOnline' : 'menu.playNow');
   setRadio($('opp'), st.opponent); setRadio($('level'), st.level); setRadio($('first'), st.first);
-  $('ai-opts').hidden = st.opponent !== 'ai';
-  const isOnline = st.opponent === 'online';
+  $('opp-block').hidden = isOnline;
+  $('ai-opts').hidden = isOnline || st.opponent !== 'ai';
   $('online-opts').hidden = !isOnline;
   $('btn-start').hidden = isOnline;
   const canOnline = G.env !== 'offline';
@@ -193,8 +204,18 @@ function renderMenu() {
   $('offline-note').hidden = G.env !== 'offline';
 }
 
+function openSetup(kind) {
+  setupKind = kind;
+  if (kind === 'solo' && profile.settings.opponent === 'online') setting('opponent', 'ai');
+  showScreen('setup'); renderMenu();
+  if (usingKeyboard) $(kind === 'online' ? 'btn-quick' : 'btn-start').focus();
+}
+
 function showScreen(name) {
-  $('screen-menu').hidden = name !== 'menu'; $('screen-game').hidden = name !== 'game';
+  screen = name;
+  $('screen-menu').hidden = name !== 'menu'; $('screen-setup').hidden = name !== 'setup'; $('screen-game').hidden = name !== 'game';
+  $('app').dataset.screen = name;
+  if (scene) scene.show(name !== 'game');
   if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
@@ -316,7 +337,7 @@ function afterRecord(rec, s, outcome) {
   }
   const g = s.kind === 'online' ? online.match && online.match.g : s.g;
   if (outcome === 'win' || (s.kind === 'local' && g && g.result.winner !== 'draw')) {
-    setTimeout(() => { sfx.win(); confetti($('confetti'), [cssVar('--r'), cssVar('--y'), '#ffffff', '#60a5fa']); buzz([20, 40, 20]); }, 300);
+    setTimeout(() => { sfx.win(); confetti($('confetti'), [cssVar('--red'), cssVar('--yel'), '#ffffff']); buzz([20, 40, 20]); }, 300);
   } else if (outcome === 'loss') setTimeout(() => sfx.lose(), 300);
   else setTimeout(() => sfx.draw(), 300);
   renderMe();
@@ -349,8 +370,9 @@ function presentResult(outcome, rec) {
   else if (rec && rec.counted) lines.push(t('game.rating', { from: rec.from, to: profile.rating, delta: (rec.ratingChange >= 0 ? '+' : '') + rec.ratingChange }));
   $('result-title').textContent = title;
   $('result-sub').textContent = lines.join(' · ');
+  $('result').dataset.o = outcome;
   $('result-mark').innerHTML = w === 'draw' ? `${discHtml('R', 'half')}${discHtml('Y', 'half')}` : discHtml(w, 'big');
-  $('result-ach').innerHTML = (rec ? rec.achievements : []).map((id) => `<li>★ ${esc(t('game.achievement', { name: t('ach.' + id + '.name') }))}</li>`).join('');
+  $('result-ach').innerHTML = (rec ? rec.achievements : []).map((id) => `<li>${STAR}${esc(t('game.achievement', { name: t('ach.' + id + '.name') }))}</li>`).join('');
   $('btn-again').textContent = s.kind === 'online' ? t('game.rematch') : t('game.again');
   $('btn-again').hidden = s.kind === 'online' && !myMark;
   $('btn-again').disabled = false;
@@ -389,7 +411,6 @@ function wireGame() {
   $('sp-pull').addEventListener('click', () => arm('pull'));
   $('sp-rotl').addEventListener('click', () => playMove(ROT_L));
   $('sp-rotr').addEventListener('click', () => playMove(ROT_R));
-  $('emotes').innerHTML = Object.entries(EMOTES).map(([k, v]) => `<button type="button" data-e="${k}" aria-label="${esc(v)}">${esc(v)}</button>`).join('');
   $('emotes').addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if (b) online.emote(b.dataset.e); });
   const roomPick = () => { if (!online.setVariant($('room-variant').value, $('room-size').value)) renderOnline(); };
   $('room-variant').addEventListener('change', roomPick);
@@ -424,7 +445,7 @@ function currentGame() {
 function wireKeys() {
   document.addEventListener('keydown', (e) => {
     usingKeyboard = true; unlockSound();
-    if (e.key === 'Escape') { if (!$('sheet').hidden) { closeSheet(); return; } if (session && session.armed && session.armed !== 'drop') { session.armed = 'drop'; renderGame(); } return; }
+    if (e.key === 'Escape') { if (!$('sheet').hidden) { closeSheet(); return; } if (session && session.armed && session.armed !== 'drop') { session.armed = 'drop'; renderGame(); } else if (screen === 'setup') showMenu(); return; }
     if (!session || $('screen-game').hidden || !$('sheet').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName; if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     const k = String(e.key || '').toLowerCase();
@@ -623,20 +644,20 @@ function renderOnline() {
     rp.hidden = !pls.length;
     rp.innerHTML = '';
     pls.forEach((p) => {
-      const item = document.createElement('span');
-      item.className = 'rp-item' + (p.connected === false ? ' off' : '');
-      const nm = document.createElement('span');
+      const item = document.createElement('li');
+      item.className = 'room-player' + (p.connected === false ? ' off' : '');
+      const nm = document.createElement('span'); nm.className = 'nm';
       nm.textContent = (p.name || '?') + (p.id === G.rooms.me ? ' (' + t('player.you') + ')' : '');
       item.appendChild(nm);
       if (p.id === G.rooms.hostId) {
-        const tg = document.createElement('span'); tg.className = 'rp-tag'; tg.textContent = t('room.host'); item.appendChild(tg);
+        const tg = document.createElement('span'); tg.className = 'room-tag'; tg.textContent = t('room.host'); item.appendChild(tg);
       }
       if (p.connected === false) {
-        const tg = document.createElement('span'); tg.className = 'rp-tag off'; tg.textContent = t('room.disconnected'); item.appendChild(tg);
+        const tg = document.createElement('span'); tg.className = 'room-tag off'; tg.textContent = t('room.disconnected'); item.appendChild(tg);
       }
       if (p.id !== G.rooms.me) {
         const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'report-btn';
+        btn.type = 'button'; btn.className = 'textlink';
         btn.textContent = t('room.report');
         btn.setAttribute('aria-label', t('room.reportAria', { name: p.name || '?' }));
         btn.dataset.reportId = p.id;
@@ -674,7 +695,7 @@ function renderOnline() {
 
 function showEmote({ from, e }) {
   const pop = $('emote-pop'); const span = document.createElement('span');
-  span.textContent = EMOTES[e]; pop.innerHTML = ''; pop.appendChild(span);
+  span.textContent = t('emotes.' + e); pop.innerHTML = ''; pop.appendChild(span);
   if (from !== G.rooms.me) sfx.emote();
   setTimeout(() => { if (span.parentNode) span.remove(); }, 1700);
 }
@@ -753,7 +774,7 @@ async function openSheet(kind) {
       + `<h3>${esc(t('howto.controlsTitle'))}</h3><p>${esc(t('howto.controls'))}</p><p>${esc(t('howto.rating'))}</p><p>${esc(t('howto.shapes'))}</p>`;
   } else if (kind === 'replays') {
     title.textContent = t('replay.title');
-    body.innerHTML = replays.length ? '<ul class="list">' + replays.map((r, i) => `<li><span class="ach-ico">${picto(r.v)}</span><span class="grow"><b>${esc(t('replay.vs', { a: r.r, b: r.y }))}</b><small>${esc(variantName(r.v))} · ${esc(t('replay.result.' + (r.w || 'draw')))} · ${esc(G.i18n.date ? G.i18n.date(new Date(r.at)) : new Date(r.at).toLocaleDateString())}</small></span><button class="btn small" type="button" data-replay="${i}">${esc(t('replay.watch'))}</button></li>`).join('') + '</ul>'
+    body.innerHTML = replays.length ? '<ul class="list">' + replays.map((r, i) => `<li><span class="ach-ico">${picto(r.v)}</span><span class="grow"><b>${esc(t('replay.vs', { a: r.r, b: r.y }))}</b><small>${esc(variantName(r.v))}, ${esc(t('replay.result.' + (r.w || 'draw')))}, ${esc(G.i18n.date ? G.i18n.date(new Date(r.at)) : new Date(r.at).toLocaleDateString())}</small></span><button class="btn small" type="button" data-replay="${i}">${esc(t('replay.watch'))}</button></li>`).join('') + '</ul>'
       : `<p>${esc(t('replay.empty'))}</p>`;
   } else if (kind === 'achievements') {
     title.textContent = t('ach.title');
@@ -762,7 +783,7 @@ async function openSheet(kind) {
   } else if (kind === 'leaderboard') {
     title.textContent = t('board.title');
     const tabs = ['wins', 'best-streak', 'rating'];
-    body.innerHTML = `<div class="tabs" role="tablist">${tabs.map((b) => `<button type="button" role="tab" data-lb="${b}" aria-selected="${b === lbTab}">${esc(t('board.' + b))}</button>`).join('')}</div><div id="lb-list"><p>${esc(t('loading'))}</p></div>`;
+    body.innerHTML = `<div class="seg" role="tablist">${tabs.map((b) => `<button type="button" role="tab" data-lb="${b}" aria-selected="${b === lbTab}">${esc(t('board.' + b))}</button>`).join('')}</div><div id="lb-list"><p>${esc(t('loading'))}</p></div>`;
     const mine = lbTab === 'wins' ? profile.stats.wins : lbTab === 'best-streak' ? profile.stats.bestStreak : profile.rating;
     try {
       const res = await G.scores.top(lbTab, { limit: 20 });
@@ -775,7 +796,7 @@ async function openSheet(kind) {
     } catch (_) { const list = $('lb-list'); if (list) list.innerHTML = `<p>${esc(t('board.local', { score: G.i18n.number(mine) }))}</p>`; }
   } else if (kind === 'settings') {
     title.textContent = t('settings.title');
-    body.innerHTML = `<h3>${esc(t('settings.theme'))}</h3><div class="themes" role="radiogroup">${THEMES.map((th) => `<button type="button" class="theme-btn" role="radio" data-theme-pick="${th}" aria-checked="${st.theme === th}"><span class="swatch sw-${th}"><span class="sd a"></span><span class="sd b"></span></span>${esc(t('settings.themes.' + th))}</button>`).join('')}</div>
+    body.innerHTML = `<h3 class="label">${esc(t('settings.theme'))}</h3><div class="themes" role="radiogroup">${THEMES.map((th) => `<button type="button" class="theme-btn" role="radio" data-theme-pick="${th}" aria-checked="${st.theme === th}"><span class="swatch" data-theme="${th}"><span class="sw-board"><i class="sd-r"></i><i class="sd-y"></i></span></span>${esc(t('settings.themes.' + th))}</button>`).join('')}</div>
       <div class="row"><span>${esc(t('settings.sound'))}</span><button type="button" class="switch" role="switch" data-toggle="sound" aria-checked="${st.sound}" aria-label="${esc(t('settings.sound'))}"></button></div>
       <div class="row"><label for="vol">${esc(t('settings.volume'))}</label><input type="range" class="vol" id="vol" min="0" max="1" step="0.05" value="${st.volume}"></div>
       <div class="row"><span>${esc(t('settings.shapes'))}</span><button type="button" class="switch" role="switch" data-toggle="shapes" aria-checked="${st.shapes}" aria-label="${esc(t('settings.shapes'))}"></button></div>

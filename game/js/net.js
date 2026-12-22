@@ -5,7 +5,7 @@
  */
 import { VARIANT_IDS, SIZE_IDS, createGame, applyMove, other } from './engine/rules.js';
 
-export const EMOTES = { gg: 'GG', clap: '👏', wow: '😮', fire: '🔥', think: '🤔', oops: '😅' };
+export const EMOTES = ['gg', 'clap', 'wow', 'fire', 'think', 'oops'];
 
 /** Oturan iki oyuncu: izleyici olmayanlardan ilk ikisi (odaya giriş sırasıyla). */
 export function seated(players) {
@@ -259,7 +259,7 @@ export class OnlineMatch {
 
   message({ from, data }) {
     if (!data || typeof data !== 'object') return;
-    if (data.t === 'emote' && EMOTES[data.e]) { this.onEmote({ from, e: data.e }); return; }
+    if (data.t === 'emote' && EMOTES.includes(data.e)) { this.onEmote({ from, e: data.e }); return; }
     if (!this.G.rooms.isHost) return;
     if (data.t === 'hello') {
       const m = this.match;
@@ -285,7 +285,7 @@ export class OnlineMatch {
   move(mv) { const m = this.match; return this.request({ t: 'move', mv, round: m && m.round }); }
   rematch() { return this.request({ t: 'rematch' }); }
   resign() { return this.request({ t: 'resign' }); }
-  emote(e) { if (!EMOTES[e]) return; this.G.rooms.send({ t: 'emote', e }, { to: 'others' }).catch(() => {}); this.onEmote({ from: this.me, e }); }
+  emote(e) { if (!EMOTES.includes(e)) return; this.G.rooms.send({ t: 'emote', e }, { to: 'others' }).catch(() => {}); this.onEmote({ from: this.me, e }); }
 
   /** Yalnız host, el aralarında ya da el başlamadan: kipi ve boyutu değiştirir (lobi kipi seçtiyse yalnız boyut). */
   setVariant(v, size) {

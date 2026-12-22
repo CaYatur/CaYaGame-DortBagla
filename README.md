@@ -1,4 +1,4 @@
-<p align="center"><img src="game/assets/cover.png" alt="Dört Bağla" width="720"></p>
+<p align="center"><img src="game/assets/cover.webp" alt="Dört Bağla" width="720"></p>
 
 # Dört Bağla · CaYaGame
 
@@ -86,11 +86,7 @@ npm run validate           # cayagame.json denetimi
 
 ## Görseller
 
-Simge, kapak, varsayılan profil resmi ve başarım simgeleri `tools/make-images.py` ile kodla çizilir (Pillow gerekir, yazı tipi kullanmaz):
-
-```bash
-python3 tools/make-images.py
-```
+Simge, kapak, başarım simgeleri ve menüdeki canlı sahne aynı çizim yardımcısıyla (`game/js/iso.js`) üretilir.
 
 ## Klasör yapısı
 

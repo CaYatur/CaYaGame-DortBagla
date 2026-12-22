@@ -1,6 +1,6 @@
 {
   "title": "Dört Bağla",
-  "tagline": "Taşını bırak, dördünü bağla. Beş kip, dört zorluk, arkadaşınla çevrim içi.",
+  "tagline": "Taşını bırak, dördünü bağla.",
   "loading": "Yükleniyor…",
   "offline": "Çevrim dışı kip: skorlar ve kayıtlar bu cihazda kalır.",
   "soundOn": "Ses açık",
@@ -68,7 +68,9 @@
     "language": "Dil",
     "onlineOnSite": "Çevrim içi oyun game.cayadev.com'da açılır.",
     "onlineHint": "Hızlı eşleşme aynı kipi seçen biriyle eşleştirir. Oda kurup davet bağlantısını da gönderebilirsin.",
-    "onlineLocal": "Deneme kipi: oda bu tarayıcının sekmeleri arasında kurulur. Oyunu ikinci bir sekmede açıp katıl."
+    "onlineLocal": "Deneme kipi: oda bu tarayıcının sekmeleri arasında kurulur. Oyunu ikinci bir sekmede açıp katıl.",
+    "playNow": "Hemen oyna",
+    "playOnline": "Çevrim içi oyna"
   },
   "levels": {
     "easy": "Kolay",
@@ -87,7 +89,8 @@
     "signIn": "Skorunu her cihazda saklamak için giriş yap",
     "rating": "Puan",
     "record": "{w} G · {l} M · {d} B",
-    "streak": "{n, plural, one {# galibiyet serisi} other {# galibiyet serisi}}"
+    "streak": "{n, plural, one {# galibiyet serisi} other {# galibiyet serisi}}",
+    "points": "{n, number} puan"
   },
   "game": {
     "yourTurn": "Sıra sende",
@@ -147,7 +150,7 @@
     "left": "{name} odadan ayrıldı",
     "joined": "{name} odaya girdi",
     "spectating": "İzliyorsun",
-    "variant": "Kip ve tahta (oda sahibi seçer)",
+    "variant": "Kip ve tahta",
     "leave": "Odadan çık",
     "emotes": "Tepki gönder",
     "failed": "Odaya bağlanılamadı.",
@@ -255,7 +258,7 @@
     "title": "Ayarlar",
     "theme": "Tema",
     "themes": {
-      "night": "Gece",
+      "night": "Mavi",
       "neon": "Neon",
       "wood": "Ahşap",
       "sunset": "Gün batımı"
@@ -277,5 +280,13 @@
     "rating": "Bilgisayara ve çevrim içi oyunculara karşı oynadığın oyunlar puanını değiştirir. İpucu ya da geri alma kullandığın oyunlar puana sayılmaz.",
     "shapes": "Kırmızı taşlarda halka, sarı taşlarda yıldız şekli vardır; renkleri ayırt etmek zorsa bu şekiller yeter. Ayarlardan kapatılabilir.",
     "keysShort": "Klavye: ← → ve Enter, 1-9, B bomba, P çek, Q/E döndür"
+  },
+  "emotes": {
+    "gg": "İyi oyun",
+    "clap": "Güzel hamle",
+    "wow": "Vay",
+    "fire": "Yanıyorsun",
+    "think": "Hmm",
+    "oops": "Tüh"
   }
 }

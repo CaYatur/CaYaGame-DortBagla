@@ -1,6 +1,6 @@
 {
   "title": "Four in a Row",
-  "tagline": "Drop your disc, connect four. Five modes, four levels, play friends online.",
+  "tagline": "Drop your disc, connect four.",
   "loading": "Loading…",
   "offline": "Offline mode: scores and saves stay on this device.",
   "soundOn": "Sound on",
@@ -68,7 +68,9 @@
     "language": "Language",
     "onlineOnSite": "Online play opens on game.cayadev.com.",
     "onlineHint": "Quick match pairs you with someone who picked the same mode. You can also create a room and send the invite link.",
-    "onlineLocal": "Test mode: the room is shared between tabs of this browser. Open the game in a second tab and join."
+    "onlineLocal": "Test mode: the room is shared between tabs of this browser. Open the game in a second tab and join.",
+    "playNow": "Play now",
+    "playOnline": "Play online"
   },
   "levels": {
     "easy": "Easy",
@@ -87,7 +89,8 @@
     "signIn": "Sign in to keep your scores on every device",
     "rating": "Rating",
     "record": "{w} W · {l} L · {d} D",
-    "streak": "{n, plural, one {# win streak} other {# win streak}}"
+    "streak": "{n, plural, one {# win streak} other {# win streak}}",
+    "points": "{n, number} points"
   },
   "game": {
     "yourTurn": "Your turn",
@@ -147,7 +150,7 @@
     "left": "{name} left the room",
     "joined": "{name} joined the room",
     "spectating": "Spectating",
-    "variant": "Mode and board (host picks)",
+    "variant": "Mode and board",
     "leave": "Leave room",
     "emotes": "Send a reaction",
     "failed": "Couldn't connect to the room.",
@@ -255,7 +258,7 @@
     "title": "Settings",
     "theme": "Theme",
     "themes": {
-      "night": "Night",
+      "night": "Blue",
       "neon": "Neon",
       "wood": "Wood",
       "sunset": "Sunset"
@@ -277,5 +280,13 @@
     "rating": "Games against the computer and online players change your rating. Games where you used a hint or undo don't count.",
     "shapes": "Red discs carry a ring and yellow discs a star, so you can tell them apart without colour. You can turn this off in Settings.",
     "keysShort": "Keyboard: ← → and Enter, 1-9, B bomb, P pull, Q/E turn"
+  },
+  "emotes": {
+    "gg": "Good game",
+    "clap": "Nice move",
+    "wow": "Wow",
+    "fire": "On fire",
+    "think": "Hmm",
+    "oops": "Oops"
   }
 }

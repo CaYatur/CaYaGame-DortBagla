@@ -1,4 +1,4 @@
-<p align="center"><img src="game/assets/cover.png" alt="Four in a Row" width="720"></p>
+<p align="center"><img src="game/assets/cover.webp" alt="Four in a Row" width="720"></p>
 
 # Four in a Row · CaYaGame
 
@@ -86,11 +86,7 @@ npm run validate           # cayagame.json check
 
 ## Images
 
-The icon, cover, default avatar and achievement icons are drawn in code by `tools/make-images.py` (needs Pillow, uses no fonts):
-
-```bash
-python3 tools/make-images.py
-```
+The icon, cover, achievement icons and the living scene in the menu use the same drawing helper (`game/js/iso.js`).
 
 ## License
 
